@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+<div class="d-flex justify-content-between align-items-center mb-3"><div><h2 class="mb-0">New Safety Induction</h2><div class="text-muted">Enter the employee and emergency contact details.</div></div><a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">Back</a></div>
+<div class="card shadow-sm border-0"><div class="card-body p-4">
+<form method="post">
+<div class="row g-3">
+{% for field, label, type in [
+('name','Employee Name','text'),('company','Company','text'),('department','Department','text'),('designation','Designation','text'),
+('induction_date','Date of Induction','date'),('conducted_by','Induction Conducted By','text'),
+('emergency_contact_number','Emergency Contact Number','tel'),('emergency_contact_name','Emergency Contact Person Name','text'),('relation','Relation','text')
+] %}
+<div class="col-md-6"><label class="form-label">{{ label }} <span class="text-danger">*</span></label><input class="form-control" name="{{ field }}" type="{{ type }}" required></div>
+{% endfor %}
+</div>
+<div class="alert alert-info mt-4 mb-3">The system will calculate the next refresher date automatically as six calendar months after the induction date.</div>
+<button class="btn btn-primary">Save Induction Record</button>
+</form></div></div></div></div>
+{% endblock %}

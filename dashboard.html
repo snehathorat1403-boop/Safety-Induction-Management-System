@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div><h2 class="mb-0">Dashboard</h2><div class="text-muted">Employee induction and refresher overview</div></div>
+  <div class="d-flex gap-2"><a class="btn btn-outline-success" href="{{ url_for('export_excel') }}">Export Excel</a><a class="btn btn-primary" href="{{ url_for('new_employee') }}">+ New Induction</a></div>
+</div>
+<div class="row g-3 mb-4">
+  {% for label, value, color in [('Total Inductions', counts.total, 'dark'), ('Upcoming (30 days)', counts.upcoming, 'warning'), ('Overdue', counts.overdue, 'danger'), ('On Track', counts.on_track, 'success')] %}
+  <div class="col-6 col-lg-3"><div class="card metric-card border-0 shadow-sm"><div class="card-body"><div class="text-muted small">{{ label }}</div><div class="display-6 fw-semibold text-{{ color }}">{{ value }}</div></div></div></div>
+  {% endfor %}
+</div>
+<div class="card shadow-sm border-0"><div class="card-body">
+<h5 class="mb-3">Employee Records</h5>
+<div class="table-responsive"><table class="table table-hover align-middle">
+<thead><tr><th>Name</th><th>Company</th><th>Department</th><th>Designation</th><th>Induction Date</th><th>Next Refresher</th><th>Status</th><th>Action</th></tr></thead>
+<tbody>
+{% for e in employees %}
+<tr>
+<td class="fw-semibold">{{ e.name }}</td><td>{{ e.company }}</td><td>{{ e.department }}</td><td>{{ e.designation }}</td>
+<td>{{ e.induction_date.strftime('%d-%m-%Y') }}</td><td>{{ e.next_refresher_date.strftime('%d-%m-%Y') }}</td>
+<td><span class="badge text-bg-{{ {'Overdue':'danger','Upcoming':'warning','Completed':'success','On Track':'success'}[e.status] }}">{{ e.status }}</span></td>
+<td>{% if e.status in ['Overdue','Upcoming'] %}<form method="post" action="{{ url_for('complete_refresher', employee_id=e.id) }}" onsubmit="return confirm('Mark refresher completed today and start the next six-month cycle?')"><button class="btn btn-sm btn-outline-primary">Complete</button></form>{% else %}—{% endif %}</td>
+</tr>
+{% else %}<tr><td colspan="8" class="text-center text-muted py-4">No induction records yet. Select “New Induction” to add the first employee.</td></tr>{% endfor %}
+</tbody></table></div></div></div>
+<p class="small text-muted mt-3 mb-0">Upcoming means due within 30 days. The daily reminder job runs at 9:00 AM on this host computer.</p>
+{% endblock %}
